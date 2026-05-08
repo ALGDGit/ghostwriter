@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ article.title }} · {{ parent() }}{% endblock %}
+
+{% block body %}
+    <header class="page-header">
+        <h1>{{ article.title }}{% if article.humanEdited %} <span class="badge badge-human">Revisión humana</span>{% endif %}</h1>
+        <p class="article-meta">#{{ article.id }}</p>
+    </header>
+
+    <div class="card">
+        <div class="article-block" style="margin-top: 0;">
+            <h2>Contenido</h2>
+            <div class="article-prose">{{ article.content }}</div>
+        </div>
+
+        {% if article.seoDescription %}
+            <div class="article-block">
+                <h2>Meta descripción (SEO)</h2>
+                <div class="box">{{ article.seoDescription }}</div>
+            </div>
+        {% endif %}
+
+        {% if article.socialPosts %}
+            <div class="article-block">
+                <h2>Publicaciones sociales</h2>
+                <pre class="box">{{ article.socialPosts|json_encode(384) }}</pre>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="actions" style="margin-top: 1.25rem;">
+        <a href="{{ path('app_article_index') }}" class="link-muted">← Listado</a>
+        <a href="{{ path('app_article_edit', {'id': article.id}) }}" class="btn btn-primary">Editar</a>
+    </div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Acerca · {{ parent() }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .about-prose p { margin: 0 0 1rem; max-width: 42rem; }
+        .about-prose p:last-of-type { margin-bottom: 0; }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <header class="page-header">
+        <h1>Qué es GhostWriter</h1>
+    </header>
+
+    <div class="card about-prose">
+        <p>
+            GhostWriter es una aplicación para <strong>gestionar artículos</strong> con título, cuerpo,
+            meta descripción SEO y un bloque de <strong>publicaciones en redes</strong> guardado como JSON.
+        </p>
+        <p>
+            Puedes pedir un <strong>borrador de SEO y redes con IA</strong> a partir del cuerpo del artículo
+            (botón en el formulario). El proveedor de modelo se configura en el entorno (OpenAI, Anthropic, Ollama, etc.).
+        </p>
+        <p>
+            En <strong>artículo nuevo</strong>, la meta SEO y el JSON de redes están pensados para rellenarse con la IA;
+            el foco manual va en título y cuerpo.
+        </p>
+        <p>
+            En <strong>edición</strong>, esos mismos campos se pueden corregir a mano. Si modificas la meta SEO o el JSON
+            y guardas, el artículo queda marcado como <strong>revisión humana</strong> (visible en listado y ficha).
+        </p>
+        <p class="actions" style="margin-top: 1.5rem; margin-bottom: 0;">
+            <a href="{{ path('app_article_index') }}" class="btn btn-primary">Ir a artículos</a>
+            <a href="{{ path('app_article_new') }}" class="btn btn-secondary">Nuevo artículo</a>
+        </p>
+    </div>
+{% endblock %}

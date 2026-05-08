@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nuevo artículo · {{ parent() }}{% endblock %}
+
+{% block body %}
+    <header class="page-header">
+        <h1>Nuevo artículo</h1>
+    </header>
+
+    <div class="card">
+        {{ include('article/_form.html.twig', { button_label: 'Crear artículo', metadata_touch_tracking: false }) }}
+    </div>
+
+    <p class="actions" style="margin-top: 1.25rem;">
+        <a href="{{ path('app_article_index') }}" class="link-muted">← Volver al listado</a>
+    </p>
+{% endblock %}

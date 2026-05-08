@@ -1,0 +1,94 @@
+{% set metadata_touch_tracking = metadata_touch_tracking|default(false) %}
+
+{{ form_start(form, { attr: { class: 'article-form', novalidate: 'novalidate' } }) }}
+    {{ form_errors(form) }}
+
+    <div class="form-section">
+        <h2 class="form-section-title">Contenido</h2>
+        {{ form_row(form.title) }}
+        {{ form_row(form.content) }}
+    </div>
+
+    <div class="form-section">
+        <h2 class="form-section-title">Distribución &amp; IA</h2>
+        {{ form_row(form.seoDescription) }}
+        {{ form_row(form.socialPosts) }}
+        {% if metadata_touch_tracking %}
+            {{ form_widget(form.metadataTouched) }}
+        {% endif %}
+    </div>
+
+    <div class="actions actions--footer">
+        <button type="submit" class="btn btn-primary">{{ button_label|default('Guardar') }}</button>
+        <button type="button" class="btn btn-secondary" id="btn-ai-seo">Generar con IA</button>
+    </div>
+{{ form_end(form) }}
+
+<script>
+(function () {
+    const btn = document.getElementById('btn-ai-seo');
+    if (!btn) return;
+    const contentEl = document.getElementById('{{ form.content.vars.id }}');
+    const seoEl = document.getElementById('{{ form.seoDescription.vars.id }}');
+    const socialEl = document.getElementById('{{ form.socialPosts.vars.id }}');
+    const btnLabelDefault = btn.textContent;
+    const maxWaitMs = 360000;
+    const metadataTouchTracking = {{ metadata_touch_tracking ? 'true' : 'false' }};
+    const metadataHidden = document.querySelector('input[data-metadata-touched="1"]');
+
+    if (metadataTouchTracking && metadataHidden && seoEl) {
+        const markHuman = function () {
+            metadataHidden.value = '1';
+        };
+        seoEl.addEventListener('input', markHuman);
+        if (socialEl) {
+            socialEl.addEventListener('input', markHuman);
+        }
+    }
+
+    btn.addEventListener('click', async function () {
+        const content = contentEl ? contentEl.value : '';
+        const controller = new AbortController();
+        const timer = setTimeout(function () { controller.abort(); }, maxWaitMs);
+        btn.disabled = true;
+        btn.textContent = 'Generando…';
+        try {
+            const res = await fetch('{{ path('app_article_ai_seo') }}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                body: JSON.stringify({ content: content }),
+                signal: controller.signal
+            });
+            const text = await res.text();
+            let data = {};
+            try {
+                data = text ? JSON.parse(text) : {};
+            } catch (parseErr) {
+                throw new Error(
+                    'La respuesta no es JSON (suele ser timeout del servidor o proxy). Primeros caracteres: '
+                    + text.slice(0, 240)
+                );
+            }
+            if (!res.ok) {
+                throw new Error(data.error || ('HTTP ' + res.status));
+            }
+            if (seoEl && data.seoDescription) {
+                seoEl.value = data.seoDescription;
+            }
+            if (socialEl && data.socialPosts && typeof data.socialPosts === 'object') {
+                socialEl.value = JSON.stringify(data.socialPosts, null, 2);
+            }
+        } catch (e) {
+            if (e && e.name === 'AbortError') {
+                alert('Tiempo de espera agotado (' + (maxWaitMs / 60000) + ' min). Revisa PHP/nginx (fastcgi_read_timeout) y que Ollama responda en ' + (maxWaitMs / 1000) + 's.');
+            } else {
+                alert(e.message || String(e));
+            }
+        } finally {
+            clearTimeout(timer);
+            btn.disabled = false;
+            btn.textContent = btnLabelDefault;
+        }
+    });
+})();
+</script>

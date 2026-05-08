@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Artículos · {{ parent() }}{% endblock %}
+
+{% block body %}
+    <header class="page-header">
+        <h1>Artículos</h1>
+    </header>
+
+    <div class="panel">
+        {% if articles is empty %}
+            <p class="empty-state">No hay artículos. Crea el primero para empezar.</p>
+        {% else %}
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th class="col-narrow">#</th>
+                        <th>Título</th>
+                        <th style="width: 9rem;">Estado</th>
+                        <th style="width: 8rem;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for article in articles %}
+                    <tr>
+                        <td class="col-narrow">{{ article.id }}</td>
+                        <td><strong>{{ article.title }}</strong></td>
+                        <td>
+                            {% if article.humanEdited %}
+                                <span class="badge badge-human">Humano</span>
+                            {% else %}
+                                <span style="color: var(--text-muted); font-size: 0.8125rem;">—</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="actions">
+                                <a href="{{ path('app_article_show', {'id': article.id}) }}" class="link-muted">Ver</a>
+                                <a href="{{ path('app_article_edit', {'id': article.id}) }}" class="link-muted">Editar</a>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+{% endblock %}

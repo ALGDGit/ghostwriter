@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Editar artículo · {{ parent() }}{% endblock %}
+
+{% block body %}
+    <header class="page-header">
+        <h1>Editar artículo{% if article.humanEdited %} <span class="badge badge-human">Revisión humana</span>{% endif %}</h1>
+        <p>Identificador interno: <strong>#{{ article.id }}</strong></p>
+    </header>
+
+    <div class="card">
+        {{ include('article/_form.html.twig', { button_label: 'Guardar cambios', metadata_touch_tracking: true }) }}
+    </div>
+
+    <div class="edit-footer-actions" style="margin-top: 1.25rem;">
+        <a href="{{ path('app_article_index') }}" class="link-muted">← Volver al listado</a>
+        {{ include('article/_delete_form.html.twig') }}
+    </div>
+{% endblock %}

@@ -1,0 +1,4 @@
+<form class="form-inline-delete" method="post" action="{{ path('app_article_delete', {'id': article.id}) }}" onsubmit="return confirm('¿Eliminar este artículo de forma permanente?');">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ article.id) }}">
+    <button type="submit" class="btn btn-danger">Eliminar artículo</button>
+</form>
